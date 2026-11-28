@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FENTANYL-o3 — Manual — ED SATURA</title>
+<style>
+  :root { --o:#ff8c00; --bg:#0c0c10; --fg:#e8e8ee; --dim:#9a9aa8; --blue:#5aa0ff; --red:#ff4630; --green:#5aff78; }
+  * { box-sizing: border-box; }
+  body { background:var(--bg); color:var(--fg); font:16px/1.55 -apple-system,"Helvetica Neue",Arial,sans-serif; margin:0; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 22px 80px; }
+  .logo { display:inline-flex; align-items:stretch; font:900 34px/1 "Courier New",monospace; letter-spacing:2px; }
+  .logo b { background:var(--o); color:#111; padding:6px 10px; }
+  .logo span { padding:6px 12px; color:#fff; }
+  h1 { font-size: 30px; margin: 18px 0 4px; color:var(--o); }
+  h2 { font-size: 22px; margin: 42px 0 8px; color:var(--o); border-bottom:2px solid #2a2a36; padding-bottom:6px; }
+  h3 { font-size: 17px; margin: 24px 0 6px; color:#fff; }
+  p, li { color: var(--fg); }
+  .sub { color:var(--dim); margin:0 0 18px; }
+  table { border-collapse: collapse; width:100%; margin: 10px 0 16px; font-size: 15px; }
+  th, td { border:1px solid #2a2a36; padding:7px 10px; text-align:left; vertical-align:top; }
+  th { background:#171722; color:var(--o); }
+  code, kbd { background:#1b1b27; border:1px solid #2f2f40; border-radius:5px; padding:1px 6px; font:14px "Courier New",monospace; color:#ffd9a0; }
+  .note { border-left:4px solid var(--blue); background:#12182a; padding:10px 14px; margin:14px 0; border-radius:0 6px 6px 0; }
+  .warn { border-left:4px solid var(--red); background:#2a1512; padding:10px 14px; margin:14px 0; border-radius:0 6px 6px 0; }
+  .ok { border-left:4px solid var(--green); background:#112a18; padding:10px 14px; margin:14px 0; border-radius:0 6px 6px 0; }
+  .blue { color:var(--blue); } .red { color:var(--red); } .gr { color:var(--green); } .vio { color:#c05aff; }
+  ol li, ul li { margin: 4px 0; }
+  footer { margin-top: 50px; color:var(--dim); font-size: 13px; border-top:1px solid #2a2a36; padding-top:14px; }
+  @media print { body { background:#fff; color:#111; } h1,h2 { color:#b45f00; } th { background:#eee; color:#111; }
+    code,kbd { background:#f1f1f1; color:#333; border-color:#ccc; } p,li { color:#111; } .logo span { color:#111; } .note,.warn,.ok { background:#f6f6f6; } }
+</style>
+</head>
+<body>
+<main>
+
+<div class="logo"><b>ED</b><span>SATURA</span></div>
+<h1>FENTANYL-o3 — User manual</h1>
+<p class="sub"><b>ACID 303 ×2</b>: two TB-303 style bass voices with a random line generator, a sequencer and a synth page, for the Anbernic RG40XX V running ROCKNIX.<br>Version 1.0 (first release) · November 2026</p>
+
+<h2>1. Overview</h2>
+<p><b>FENTANYL-o3</b> is a small acid groovebox. <b>Two bass voices</b> (TB1 and TB2) play at the same time, each on a 16-step line. You can <b>generate lines at random</b>, <b>mutate</b> them, <b>edit them note by note</b>, shape the sound, change the tempo, <b>play the filter with the stick</b> and record your stick movements so they loop. It can run on its own tempo or <b>follow an external MIDI clock</b> (with START / STOP) through a USB MIDI interface.</p>
+<p>Sound engines and the line generator come from <b>X0X</b> (for the M-VAVE FM-1): Open303 for the original 303 sound and TB-3PO for the lines. Extra engines add a 24 dB Moog-style filter and Plaits oscillators.</p>
+
+<h2>2. Starting and quitting</h2>
+<ul>
+  <li><b>Start:</b> in ROCKNIX open the <b>Ports</b> category and choose <b>FENTANYL-o3</b> (<kbd>A</kbd>). If the entry does not show up: <kbd>Start</kbd> → <b>Game Settings</b> → <b>Update Gamelists</b>.</li>
+  <li><b>Intro screen (about 4.4 s, or until a key is pressed):</b> a short, silent, minimal title. The Ed satura logo and the name <b>FENTANYL-o3</b> start <b>slightly larger and blurred</b> (smeared sideways, like an anamorphic lens) with only a <b>very small</b> colour fringe — the red, green and blue layers are barely apart and arrive with a <b>minimal delay</b>. They settle to their normal size, come into focus and become <b>one sharp, pure white</b> logo. No rotation, no bars, no sound, no other effect. The ring of LEDs around the stick shows <b>a red wave only</b>, travelling around the ring and fading out as the logo becomes sharp. The version number and build date are shown at the bottom.</li>
+  <li><b>Quit:</b> hold <kbd>SELECT</kbd> + <kbd>START</kbd> for <b>1.5 seconds</b>. The usual ROCKNIX shortcut does not work inside this program.</li>
+</ul>
+<div class="note"><b>What is saved.</b> <b>Patches</b> (8 per TB) are saved in <code>patches.dat</code> and <b>menu settings</b> (tempo, click, MIDI mode, clock source and interface, channels, VACTROL, GLIDE, font, output) in <code>settings.dat</code>, both next to the program. The current lines and recorded stick movements are <b>not</b> saved unless you store them in a patch (stick movements are never stored): <b>the project always starts empty</b> — two empty lines, no notes — and you write notes by hand or generate a line with <kbd>Y</kbd>.</div>
+
+<h2>3. Pages</h2>
+<p>The program has <b>three kinds of pages</b>. The badge under the name (top right) shows the current page.</p>
+<table>
+<tr><th>Page</th><th>What it is for</th><th>How to get there</th></tr>
+<tr><td><b>SEQUENCER</b></td><td>The <b>two 16-step lines, big</b>: step numbers, note names, accents (<b>white</b> bar; normal notes are grey), slides (<b>red</b> line) and the playhead. It is the main page.</td><td><kbd>SELECT</kbd> from anywhere</td></tr>
+<tr><td><b>TB1 / TB2 · SYNTH</b></td><td>The sound settings of the voice (engine, filter, source, twelve settings), the envelope, a per-voice <b>oscilloscope</b> with its level, the <b>CUTOFF / RESO</b> values with the stick pad, and a preview of the line.</td><td><kbd>L1</kbd> (TB1) or <kbd>R1</kbd> (TB2)</td></tr>
+<tr><td><b>TB1 / TB2 · GENERATOR</b></td><td>The line generator settings (density, accent, slide, octaves, root, scale, mutate), <b>RANDOM</b>, <b>SHIFT</b> and <b>PATCH</b>, with the oscilloscope and the line preview.</td><td>Press <kbd>L1</kbd> / <kbd>R1</kbd> a second time</td></tr>
+</table>
+<p><b>L1 and R1 rotate through the pages</b>: SEQUENCER → <b>L1</b> → TB1 SYNTH → <b>L1</b> → TB1 GENERATOR → <b>L1</b> → SEQUENCER. <b>R1</b> does the same for TB2. The L1 and R1 boxes at the bottom of the screen show where each one leads.</p>
+<p><b>L2 opens the application menu</b> (§6). Holding <b>R2</b> shows the patch panel (§12).</p>
+
+<h2>4. Look, beat feedback and top bar</h2>
+<p>All text is set in <b>JetBrains Mono</b> (SIL OFL, bundled), in capitals. The <b>FONT</b> line of the menu switches back to the old pixel font. The interface is <b>white and grey</b>, with <b>green and red</b> used only as a strobe accent and for recording.</p>
+<h3>Top bar</h3>
+<ul>
+  <li><b>Ed satura logo</b> on the left, then the <b>tempo</b> (BPM) and the state: <b>PLAY</b> (red), <b>STOP</b>, or <b>WAIT START</b> / <b>ARMED</b> when following an external clock (§7). Next to it, the clock source: the engine label, or <b>MIDI CLOCK</b>.</li>
+    <li><b>Battery</b> (centre): a battery icon and the charge in %, read every 5 seconds. At <b>25 % or less</b> (and not charging) a <b>low-battery alert</b> starts, and <b>the lower the charge, the more intense it gets</b> (from 25 % to 0 %). Everything pulses <b>on the beat of the tempo</b>: a <b>red halo</b> around the icon (faint at 25 %, strong near 0 %), the icon and number turning from white to <b>red</b> (the number gets bigger below about 15 %), a <b>LOW BATTERY</b> message under the icon that becomes a flashing <b>CHARGE NOW</b> at <b>10 % or less</b>, a <b>red frame around the whole screen</b> that gets thicker and brighter as the charge falls, and the <b>ring of LEDs on the stick</b> pulsing red. While charging the alert stops and a <b>+</b> is shown before the percentage.</li>
+  <li><b>FENTANYL-o3</b> logo and the <b>page badge</b> on the right.</li>
+</ul>
+<h3>Strobe accents</h3>
+<ul>
+  <li><b>The beat:</b> on every beat the <b>square next to the tempo</b> flashes <b>green</b>, turns <b>solid red in 0.11 s</b>, holds, then fades. The first beat of the bar is bigger and stronger. When the stick is idle and the sequence is playing, the <b>ring of LEDs on the stick is a soft bar clock</b>: a dim red <b>comet</b> makes <b>one turn of the ring per bar</b>, with a tail that fades out, and its head gives a short <b>green then red spark on every beat</b> (a little stronger on the first beat). Brightness stays low (about 30 % at most). There is no line across the top of the screen and the stick pads do not react to the beat.</li>
+  <li><b>Green always comes before red:</b> every change toward red — the beat square, the flash of a note that plays, the action flash, the flash on the stick ring when you erase a movement, and every pulse of the low-battery alert — <b>starts with a brief green</b> and then turns red. The fixed red marks (playhead, slides, PLAY) do not change.</li>
+  <li><b>Notes flash when they play:</b> the bar of the sounding note lights up <b>green, then red</b>, then fades back in 0.14 s. <b>Slides are red</b> (line joining two notes, mark above the note, SLIDE label).</li>
+  <li><b>The playhead is red</b>: marks above and below the current step, a vertical line (thicker on each beat) and the red step number.</li>
+  <li>A <b>red progress bar</b> under the top bar shows the position in the bar (16 segments).</li>
+  <li><b>Action flash</b> (below) goes from <b>green</b> to <b>red</b> (70 ms each) before turning white.</li>
+</ul>
+<p>The green and red of stick recording and erasing (LEDs and the REC badge) are separate from this and unchanged.</p>
+<h3>Action flash</h3>
+<p>Each time you press a key, <b>the function just performed is shown big in the bottom-right corner</b>: a white frame that <b>blinks once</b>, stays for a moment and fades. The first line says <b>what happened</b>, the second the <b>voice</b> and the value (for example “PLAY”, “NOTE C#2 / TB1 STEP 07”, “CUTOFF 76”, “MIDI START”). When you hold a direction to change a value, the flash updates without blinking again.</p>
+
+<h2>5. Controls</h2>
+<div class="ok"><b>The key strip L1 · L2 · R2 · R1</b> (bottom of the screen) always reminds you of their function; each box lights up while the key is held or when its page is shown.</div>
+<h3>Everywhere</h3>
+<table>
+<tr><th>Key</th><th>Action</th></tr>
+<tr><td><kbd>START</kbd></td><td>Play / stop. <b>With an external clock</b> it arms or stops instead (§7).</td></tr>
+<tr><td><kbd>L1</kbd> / <kbd>R1</kbd></td><td>Synth page, then generator page of TB1 / TB2, then back to the sequencer</td></tr>
+<tr><td><kbd>L2</kbd></td><td>Open / close the <b>menu</b></td></tr>
+<tr><td><kbd>SELECT</kbd></td><td>Back to the <b>SEQUENCER</b> page</td></tr>
+<tr><td><kbd>Y</kbd> (left button)</td><td><b>New random line</b> for the selected TB. Follows the RANDOM scope: <b>LINES</b> (default) = line only, the sound is not touched; <b>ALL</b> = line <b>and</b> sound; <b>SOUND</b> = sound only</td></tr>
+<tr><td><kbd>X</kbd> (top button)</td><td><b>Mutation</b> of a quarter of the steps, with a soft sound mutation (±25 %) when RANDOM is ALL or SOUND</td></tr>
+<tr><td><kbd>M</kbd> (centre button)</td><td><b>MUTE</b> / unmute the selected TB. A muted track is <b>drawn very dark</b> (its whole lane is dimmed and “MUTED” is written across it) so the track that is still playing stands out.</td></tr>
+<tr><td><kbd>L1</kbd> + <kbd>R1</kbd> (together)</td><td><b>RANDOM GLOBAL</b>: lines, generator and sounds (§8)</td></tr>
+<tr><td>Hold <kbd>R2</kbd></td><td><b>Patch panel</b> (§12)</td></tr>
+<tr><td><kbd>SELECT</kbd> + <kbd>START</kbd> (1.5 s)</td><td>Quit</td></tr>
+</table>
+<h3>SEQUENCER page: writing and fixing notes</h3>
+<table>
+<tr><th>Key</th><th>Action</th></tr>
+<tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Move the <b>cursor</b> (thick white frame) from step to step</td></tr>
+<tr><td><kbd>↑</kbd> / <kbd>↓</kbd></td><td>Choose the voice: <b>TB1</b> (top) or <b>TB2</b> (bottom)</td></tr>
+<tr><td><kbd>A</kbd> (short press)</td><td>Cycles the step: <b>empty → note → tie → empty</b></td></tr>
+<tr><td>Hold <kbd>A</kbd> + <kbd>↑</kbd> / <kbd>↓</kbd></td><td><b>Raise / lower the note</b> by a semitone (the note plays so you can hear it)</td></tr>
+<tr><td><kbd>B</kbd> (short press)</td><td>Add / remove the <b>accent</b> (the note turns white)</td></tr>
+<tr><td>Hold <kbd>B</kbd> + <kbd>↑</kbd> / <kbd>↓</kbd></td><td>Up / down one <b>octave</b></td></tr>
+<tr><td><kbd>R2</kbd> (short press)</td><td>Add / remove the <b>slide</b> to the next step (<b>red</b> line)</td></tr>
+<tr><td><kbd>A</kbd> + <kbd>B</kbd> (together)</td><td><b>HOLD</b>: continuous sound for the selected TB (§10)</td></tr>
+<tr><td>Hold <kbd>SELECT</kbd> + <kbd>←</kbd> / <kbd>→</kbd></td><td><b>Shift the sequence of the selected TB</b> by one step (§9)</td></tr>
+</table>
+<div class="note">On an empty step, pressing ↑ or ↓ while holding A first creates a note. A <b>tie</b> extends the note of the previous step; a <b>slide</b> glides the note into the next one without retriggering. A strip at the bottom of the page shows the step under the cursor in large letters (note, tie, accent, slide).</div>
+<h3>SYNTH and GENERATOR pages: adjusting</h3>
+<table>
+<tr><th>Key</th><th>Action</th></tr>
+<tr><td><kbd>↑</kbd> / <kbd>↓</kbd></td><td>Choose a setting in the list (highlighted in white)</td></tr>
+<tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Change the value (hold: faster)</td></tr>
+<tr><td><kbd>A</kbd> on the RANDOM / PATCH line</td><td>Run the random / recall the patch</td></tr>
+<tr><td><kbd>B</kbd> on the PATCH line</td><td>Save the patch</td></tr>
+</table>
+
+<h2>6. The application menu (L2)</h2>
+<p>Press <kbd>L2</kbd> to open the menu and <kbd>L2</kbd> (or <kbd>B</kbd>) again to close it. <kbd>↑</kbd> / <kbd>↓</kbd> picks a line, <kbd>←</kbd> / <kbd>→</kbd> changes the value (<kbd>A</kbd>: next value). Changes are saved at once.</p>
+<table>
+<tr><th>Line</th><th>Effect</th></tr>
+<tr><td><b>TEMPO</b></td><td>Tempo from 30 to 300 BPM (hold: steps of 5). With an external clock the tempo follows the clock.</td></tr>
+<tr><td><b>SOURCE</b></td><td>The clock source: <b>INTERNAL</b>, or <b>one of the MIDI interfaces</b> found on the console (for example <b>ICONNECTIVITY MIO</b>). Choosing an interface makes it the <b>external clock</b> (§7). When an interface is chosen, <b>three small icons</b> appear next to its name — <b>clock</b>, <b>note</b> and <b>CC</b> — and light up when that kind of data arrives.</td></tr>
+<tr><td><b>CLICK</b></td><td>Metronome in the audio output: one click per beat, higher on the first</td></tr>
+<tr><td><b>OUTPUT</b></td><td>Audio output: <b>SPLIT</b> (one TB per side: TB1 left, TB2 right) or <b>STEREO</b> (both TBs centred on both channels)</td></tr>
+<tr><td><b>MIDI</b></td><td><b>OFF</b>, <b>INPUT</b>, <b>OUTPUT</b> (sends the notes of the TBs, and the clock with start / stop when running on the internal clock) or <b>INPUT+OUTPUT</b></td></tr>
+<tr><td><b>TB1 CHANNEL / TB2 CHANNEL</b></td><td>MIDI channel of each TB (1 to 16), default 1 and 2</td></tr>
+<tr><td><b>VACTROL</b></td><td>Smoothing of the <b>stick</b> on the filter, in % (default 60 %). The filter does not jump to the stick value: it reaches it like a <b>vactrol</b>, <b>fairly fast when opening and slower when closing</b>. At 60 %: about <b>0.1 s</b> to open and <b>0.4 s</b> to close; at 100 %: 0.14 s and 0.7 s; at 0 %: almost instant. It only acts on <b>stick movements</b> (live or replayed from a recording): if you never touch the stick there is nothing to smooth.</td></tr>
+<tr><td><b>GLIDE</b></td><td>Softness between notes and between values, in % (default 35 %). It is a <b>pitch portamento</b>: when a note starts within about 0.35 s of the previous one ending, the pitch <b>glides from the previous note</b> (from 2 ms at 0 % to about 250 ms at 100 %). It also makes sound settings (cutoff, resonance, decay, accent, drive…) <b>glide</b> to their new value (2 to 300 ms) instead of jumping. Slides (red line) keep their own duration, set by the SLIDE line of each TB. To hear it, use 70–100 % on a line with notes of different pitches.</td></tr>
+<tr><td><b>FONT</b></td><td>JETBRAINS MONO (default) or PIXEL (the old pixel font)</td></tr>
+<tr><td><b>STICK</b></td><td><b>HOLD POSITION</b> (default): the filter stays where you leave the stick (a click releases it); <b>SET VALUE</b>: the position you leave it at is added to the CUTOFF / RESO setting; <b>SPRING</b>: the filter returns to its setting. Details in §14.</td></tr>
+<tr><td><b>MIDI MONITOR</b></td><td>ON / OFF. Shows live MIDI input under the list, to help with diagnosis (§7d).</td></tr>
+</table>
+
+<h2>7. MIDI</h2>
+<p>MIDI uses the ALSA ports of the console (<code>/dev/snd/midi…</code>): you need a USB MIDI interface recognised by ROCKNIX. The console&rsquo;s USB-C port acts as a USB <b>host</b>. Without an interface the menu shows <b>NO INTERFACE</b> and everything else works normally.</p>
+
+<h3>7a. Choosing the interface</h3>
+<ul>
+  <li>In the menu, <b>SOURCE</b> lists <b>INTERNAL</b> and every interface found, by its real name and port number. <kbd>←</kbd> / <kbd>→</kbd> moves through them.</li>
+  <li>The program looks for interfaces <b>every 2 seconds</b>: you can <b>plug in or unplug at any time</b>, no restart. If the chosen interface disappears the port closes and it is picked up again when it returns.</li>
+  <li>Your choice is <b>remembered</b> between launches.</li>
+  <li>Input is read whenever an interface is open, so the icons, the LEDs and the monitor work even with the internal clock.</li>
+</ul>
+
+<h3>7b. Following an external clock</h3>
+<p>When SOURCE is an interface, the program behaves like a standard MIDI slave:</p>
+<ul>
+  <li><b>It never starts by itself.</b> It <b>waits for MIDI START</b> (the top bar says <b>WAIT START</b>).</li>
+  <li><b>The clock drives the steps.</b> MIDI clock is continuous (24 ticks per quarter note) and <b>one step = 6 ticks</b>. On START, the <b>next tick plays step 1</b>. <b>CONTINUE</b> resumes at the next step. <b>STOP</b> stops the sequence and silences the voices. A new START while playing restarts from step 1.</li>
+  <li><b>The tempo shown</b> (BPM) is measured on the incoming ticks. The note length follows it. Tempo from 30 to 300 BPM.</li>
+  <li><b>Nothing is sent back.</b> With an external clock, the program does not send clock or START / STOP out, so it cannot feed a loop. Notes can still be sent if MIDI is on OUTPUT.</li>
+  <li><b>No START?</b> Some machines only send clock. Pressing <kbd>START</kbd> in the program then <b>arms</b> it (<b>ARMED</b> in the top bar): it starts on the <b>next clock tick</b>. Pressing again before it starts disarms; pressing during playback stops. Without a START message the program cannot know where your machine&rsquo;s beat 1 is, so its step 1 is not necessarily aligned with it.</li>
+  <li>Choosing an interface as SOURCE stops playback so it can wait for START. Going back to INTERNAL lets it run on its own tempo again.</li>
+</ul>
+<div class="note"><b>Timing.</b> Steps are triggered when the program reads the port (about every 10 ms) and rendered in audio blocks of about 11 ms, so a step can be late by roughly 10–20 ms compared with the ideal tick. The program follows <b>START, STOP, CONTINUE and clock</b>; the song position (SPP) is shown in the monitor but not followed.</div>
+
+<h3>7c. Activity LEDs and icons</h3>
+<p>While an interface is open, incoming data is shown on the <b>ring of LEDs around the stick</b> (when it is not flashing for recording or erasing) and by the <b>three icons</b> next to the interface name in the menu:</p>
+<table>
+<tr><th>Data</th><th>Icon</th><th>LEDs</th></tr>
+<tr><td><b>Clock</b> (once per beat)</td><td>clock face, <span class="blue">blue</span></td><td>the two <b>top</b> LEDs, <span class="blue">blue</span></td></tr>
+<tr><td><b>Note</b> (note-on)</td><td>note, white</td><td>the two <b>side</b> LEDs, white</td></tr>
+<tr><td><b>CC</b> (control change)</td><td>three sliders, <span class="vio">violet</span></td><td>the two <b>bottom</b> LEDs, <span class="vio">violet</span></td></tr>
+</table>
+<p>Under the list, the menu also shows the <b>last CC and note</b> received (for example “CC74 = 99  NOTE 60”), the <b>measured clock tempo</b>, or “NO MIDI CLOCK RECEIVED”. Notes and CC are <b>only displayed</b>: they do not play the voices or move any setting.</p>
+
+<h3>7d. MIDI monitor</h3>
+<p>Set <b>MIDI MONITOR</b> to ON in the menu to see what the console receives, live, under the list:</p>
+<ul>
+  <li><b>Header:</b> the port in use, or “NO PORT OPEN”.</li>
+  <li><b>Counters:</b> bytes received, messages decoded, active-sensing messages, and a state: <b>NOTHING RECEIVED</b>, <b>DATA LIVE</b> (something in the last second) or <b>IDLE</b>.</li>
+  <li><b>Clock line:</b> a bar of <b>24 squares</b> (one per tick, the first of each beat lighter), the <b>beat counter</b>, the <b>measured BPM</b> and the tick count.</li>
+  <li><b>Sync line:</b> “INTERNAL TEMPO (EXTERNAL CLOCK IGNORED)”, “FOLLOWING EXTERNAL CLOCK” or “WAITING FOR MIDI START”.</li>
+  <li><b>Log</b> of the last four events, newest on top, with the time in seconds: <b>CLOCK DETECTED</b>, <b>CLOCK LOST</b> (no clock for 1 s), <b>CLOCK BACK</b>, <b>START</b>, <b>CONTINUE</b>, <b>STOP</b>, <b>NOTE ON / NOTE OFF</b> (channel, name, number, velocity), <b>CC</b> (channel, number, value), <b>PITCH BEND</b>, <b>PROGRAM</b>, <b>PRESSURE</b>, <b>SONG POSITION</b>, <b>SYSEX</b>. The 24 clock ticks per beat are counted, not listed one by one.</li>
+</ul>
+
+<h3>7e. If nothing arrives</h3>
+<p>If the monitor says <b>RX 0 BYTES / NOTHING RECEIVED</b> while your machine is sending, the data is not reaching the console, which is <b>not</b> a problem in the program. In order:</p>
+<ol>
+  <li><b>Power.</b> Many USB MIDI interfaces are bus-powered, and the console&rsquo;s USB-C port supplies little current: the interface may be recognised without its MIDI inputs working. Use a <b>powered USB hub</b> between the console and the interface. (This is what fixed the iConnectivity mio during development.)</li>
+  <li><b>Routing.</b> Some interfaces (the iConnectivity mio, for example) only forward a DIN input to USB once routed in their own configuration software.</li>
+  <li><b>Cables.</b> The DIN cable goes from your machine&rsquo;s <b>MIDI OUT</b> to the interface&rsquo;s <b>MIDI IN</b>, and the console must be on the interface&rsquo;s <b>USB device</b> port (the one you would plug into a computer).</li>
+  <li><b>Check on a computer.</b> Plug the interface into a computer and watch it with a MIDI monitor. If the clock does not show there either, the problem is upstream.</li>
+  <li><b>Clock arrives but not START / STOP.</b> Your machine probably has a setting to send transport (start / stop) messages, which can be off by default.</li>
+</ol>
+<p>The console does not charge through the USB-C port used for the interface (it is in host mode). Charge it through its dedicated charging port.</p>
+
+<h2>8. Settings</h2>
+<h3>Sound (per voice: applies to the selected TB)</h3>
+<table>
+<tr><th>Setting</th><th>Effect</th></tr>
+<tr><td>CUTOFF</td><td>Filter frequency: low = dull, high = bright. One value for the list (←/→), the stick and the patches: while the stick is moved the list and the stick panel show the same live value, and a patch saves the value the stick holds (§14).</td></tr>
+<tr><td>RESO</td><td>Filter resonance: the acid “squelch”</td></tr>
+<tr><td>ENVMOD</td><td>How much the envelope opens the filter on each note</td></tr>
+<tr><td>DECAY</td><td>Length of the filter envelope (short or long note)</td></tr>
+<tr><td>ACCENT</td><td>Strength of the accent on accented (white) notes</td></tr>
+<tr><td>WAVE</td><td>Waveform, <b>variable from 0 to 127</b>: 0 = <b>saw</b>, 127 = <b>square</b>, and a smooth <b>blend of the two</b> in between, for subtle timbres. It works on every engine, including OPEN303, DEVFISH and TD-3. The loudness stays roughly constant across the range. Old patches that stored 1 (square) are read as 127. RANDOM picks a blend, not just saw or square.</td></tr>
+<tr><td>TUNE</td><td>Overall tuning</td></tr>
+<tr><td>VOLUME</td><td>Level of the voice</td></tr>
+<tr><td>DRIVE</td><td>Saturation (0 = none)</td></tr>
+<tr><td>DRVTYP</td><td>Saturation type: OFF, SOFT, RAT</td></tr>
+<tr><td>SLIDE</td><td>Glide time of a slide between two notes</td></tr>
+<tr><td>ACCDEC</td><td>Length of the envelope of accented notes</td></tr>
+<tr><td>SUSTAIN, ATTACK, RELEASE, GATE, HOLD</td><td>Envelope and note length: see §10</td></tr>
+</table>
+<h3>Generator (TB-3PO)</h3>
+<table>
+<tr><th>Setting</th><th>Effect</th></tr>
+<tr><td>DENSITY</td><td>Probability that a step plays (0–100 %)</td></tr>
+<tr><td>ACCENT%</td><td>Probability of an accent on a note</td></tr>
+<tr><td>SLIDE%</td><td>Probability of a slide</td></tr>
+<tr><td>OCTAVES</td><td>Note range: 1, 2 or 3 octaves</td></tr>
+<tr><td>ROOT</td><td>Root note: C, C#, D…</td></tr>
+<tr><td>SCALE</td><td>Scale: MIN, PHRY, HARM, MPEN, DOR, MAJ</td></tr>
+<tr><td>MUTATE</td><td>Automatic mutation every N bars (OFF = never): lines that evolve by themselves</td></tr>
+<tr><td>RANDOM</td><td>Scope of the random: <b>LINES</b> (default: lines only, no sound), ALL or SOUND (see below)</td></tr>
+<tr><td>SHIFT</td><td>Shifts the sequence (§9)</td></tr>
+<tr><td>PATCH</td><td>Patch slot 1–8 (§12)</td></tr>
+</table>
+<div class="warn"><b>Careful:</b> when you change a generator setting (DENSITY, ACCENT%, SLIDE%, OCTAVES, ROOT, SCALE) the line is <b>regenerated</b> with the same seed: edits made in the sequencer on that TB are lost. Set the generator first, then edit the notes.</div>
+<h3>How to generate a good line</h3>
+<ol>
+  <li>Choose the scale (<b>SCALE</b>) and the root (<b>ROOT</b>).</li>
+  <li>Set <b>DENSITY</b> (60–80 % for a well-filled line) and <b>OCTAVES</b>.</li>
+  <li>Press <kbd>Y</kbd> several times until you like a line (the <b>SEED</b> number changes each time).</li>
+  <li>Use <kbd>X</kbd> to let it evolve a little, or turn on <b>MUTATE</b>.</li>
+  <li>Go back to the SEQUENCER page and fix a few notes by hand.</li>
+</ol>
+<h3>Global random</h3>
+<p><b>One gesture to change everything:</b> press <kbd>L1</kbd> and <kbd>R1</kbd> together (or go to the <b>RANDOM</b> line of the generator page and press <kbd>A</kbd>). The <b>RANDOM</b> line chooses what changes (<kbd>←</kbd> / <kbd>→</kbd>); <b>by default it is LINES</b>, so the sound and the tempo are left alone until you choose ALL or SOUND:</p>
+<table>
+<tr><th>Scope</th><th>What changes</th></tr>
+<tr><td><b>ALL</b></td><td><b>Everything</b>, including the <b>note length (GATE)</b>: both lines (same key and scale so they fit together), the generator settings (density, accent, slide, octaves, auto-mutation), <b>all sound settings of both voices</b> (cutoff, reso, envmod, decay, accent, waveform, drive and its type, slide, accdec) and the <b>tempo</b> (95–150 BPM)</td></tr>
+<tr><td><b>LINES</b></td><td>The lines and the generator only (sound and tempo stay)</td></tr>
+<tr><td><b>SOUND</b></td><td>The sounds of both TBs only, <b>note length (GATE) included</b> (lines and tempo stay)</td></tr>
+</table>
+<p>Ranges are chosen to stay musical (no closed filter, no extreme volume). <b>Volume</b> and <b>tuning</b> are never changed.</p>
+
+<h2>9. Shifting the sequence in time</h2>
+<p>To <b>line up the start of a line</b> with the first beat (or with something else you hear), you can <b>move the sequence of one TB step by step</b>: notes, accents, slides and ties move together and the line <b>wraps around</b>. The shift only affects <b>the selected TB</b>.</p>
+<table>
+<tr><th>Gesture</th><th>Effect</th></tr>
+<tr><td>Hold <b>SELECT</b> + <kbd>→</kbd> (SEQUENCER page)</td><td>Shifts the sequence of the <b>selected TB</b> one step <b>to the right</b> (later): the first step receives the former last step</td></tr>
+<tr><td>Hold <b>SELECT</b> + <kbd>←</kbd></td><td>Shifts one step <b>to the left</b> (earlier)</td></tr>
+<tr><td><b>SHIFT</b> line (GENERATOR page) + <kbd>←</kbd> / <kbd>→</kbd></td><td>The same shift; the line shows the <b>start step</b></td></tr>
+</table>
+<p>To pick the TB: <kbd>↑</kbd> / <kbd>↓</kbd> in the sequencer (TB1 on top, TB2 below). The flash in the bottom-right confirms it, and the cursor follows the moved note. The shift is <b>stored in the patch</b> with the line. A <b>new line</b> (<kbd>Y</kbd>) resets the counter. The shift is by <b>whole steps</b> (a sixteenth note).</p>
+
+<h2>10. Envelope, continuous sound and note length</h2>
+<p>These settings on the <b>SYNTH</b> page <b>exist for every engine</b>, including OPEN303, DEVFISH and TD-3:</p>
+<table>
+<tr><th>Setting</th><th>Effect</th></tr>
+<tr><td><b>GATE</b></td><td><b>Length of the note within the step</b>: 10 % to 98 % of the step. At maximum (<b>FULL</b>) the note is not cut inside the step: it lasts until the next rest of the line</td></tr>
+<tr><td><b>SUSTAIN</b></td><td>How much the <b>filter stays open</b>. With the MOOG and PL engines, at 0 the filter falls after each note; the higher it is the more the filter <b>stays open</b> at the chosen level. With the <b>Open303 engines</b> there is no true sustain level, so SUSTAIN <b>lengthens their DECAY</b> instead (0 = unchanged, maximum = longest decay); the DECAY value shown stays the one you set</td></tr>
+<tr><td><b>ATTACK</b></td><td><b>Amplitude attack</b>: 0.8 ms (sharp) to 0.3 s (the sound fades in)</td></tr>
+<tr><td><b>RELEASE</b></td><td><b>Length of the tail after the note ends</b>: 12 ms (cut) to <b>8 seconds</b>. With both ATTACK and RELEASE at 0, the Open303 engines sound exactly as before</td></tr>
+<tr><td><b>HOLD</b></td><td><b>Continuous sound on demand</b>: the TB no longer stops (rests do not cut it) and notes are linked in <b>legato</b>. When the sequencer is stopped, HOLD plays the note under the cursor right away</td></tr>
+</table>
+<p>For a <b>truly continuous</b> sound: <b>HOLD ON</b>, <b>DECAY at maximum</b> and a high <b>SUSTAIN</b>. Shortcut: <b>A + B together</b> in the sequencer toggles HOLD on the selected TB. The <b>ENVELOPE graph</b> on the SYNTH page shows what you set: the <b>white</b> curve is the <b>amplitude</b> (attack, note length, release; the end of the step is a vertical line), the <b>grey</b> curve is the <b>filter envelope</b> (DECAY, SUSTAIN). The five settings are stored in the patch.</p>
+
+<h2>11. Sound engines</h2>
+<p>Each voice can use a different <b>sound engine</b>. The <b>line of notes stays the same</b>. All engines except the three Open303 variants go through <b>the same 24 dB low-pass filter</b> (Moog ladder, 4 poles) with its twelve settings, and <b>the stick always drives this filter</b>. They differ by their <b>source</b>, the oscillator placed before the filter.</p>
+<h3>Changing engine</h3>
+<ul>
+  <li>Go to the <b>SYNTH</b> page of the TB (<kbd>L1</kbd> or <kbd>R1</kbd>), go down to the <b>ENGINE</b> line (bottom of the list) and use <kbd>←</kbd> / <kbd>→</kbd>. Source settings appear just below.</li>
+  <li>The engine and filter names of each voice are written on its strip in the sequencer (“MOOG / MOOG 24”) and on the synth page.</li>
+</ul>
+<h3>Sources (24 dB filter)</h3>
+<table>
+<tr><th>Engine</th><th>Source</th><th>Source setting</th></tr>
+<tr><td><b>MOOG</b> (default)</td><td>One oscillator (saw or square, per WAVE)</td><td>none</td></tr>
+<tr><td><b>MOOG x2</b></td><td>Two detuned oscillators: thicker, creamier</td><td>DETUNE</td></tr>
+<tr><td><b>MOOG x5</b></td><td>Five spread oscillators: very wide</td><td>SPREAD</td></tr>
+<tr><td><b>MOOG SUB</b></td><td>One oscillator plus a square sub-octave: more weight in the low end</td><td>SUBLVL</td></tr>
+<tr><td><b>PL VA</b>, <b>PL WTAB</b>, <b>PL FM</b>, <b>PL STR</b>, <b>PL SWARM</b>, <b>PL CHORD</b>, <b>PL PHASE</b>, <b>PL ADD</b>, <b>PL GRAIN</b></td><td>A <b>Plaits</b> engine (Mutable Instruments) used as the oscillator: virtual analog, wavetable, FM, string machine, swarm, chords, phase distortion, additive, grains</td><td>HARMON, TIMBRE, MORPH</td></tr>
+</table>
+<h3>Filter type</h3>
+<p>The filter is <b>MOOG 24 dB</b> by default for all MOOG and PL engines. The <b>FILTER</b> line (under ENGINE) lets you pick another type <b>for the selected voice</b>, with the same settings and the stick:</p>
+<table>
+<tr><th>Filter</th><th>Character</th></tr>
+<tr><td><b>MOOG 24</b></td><td>4-pole 24 dB low-pass: wide, round, singing resonance (default)</td></tr>
+<tr><td><b>DIODE</b></td><td>Diode ladder with coupled stages: stickier and more resonant</td></tr>
+<tr><td><b>SVF 12</b></td><td>12 dB state-variable low-pass: more open and lively</td></tr>
+<tr><td><b>BAND</b></td><td>Band-pass: nasal, “wah”</td></tr>
+</table>
+<h3>Open303 variants (original filter)</h3>
+<p><b>OPEN303</b>, <b>DEVFISH</b> and <b>TD-3</b> (end of the list) are the original X0X 303 (an Open303 port) with <b>their own filter</b>, not the 24 dB one. DEVFISH and TD-3 load their starting settings when you select them. The stick drives their CUTOFF and RESO too, with a coarser (integer) value than the other engines. SUSTAIN, ATTACK and RELEASE are available (§10).</p>
+<div class="note">The MOOG voice and its sources are written for this application; they are not copies of specific synths. The PL sources use Mutable Instruments code (Copyright Émilie Gillet, MIT licence).</div>
+
+<h2>12. Patches: saving and recalling</h2>
+<p>Each TB has <b>8 patches</b>. A patch keeps <b>the whole state of that TB</b>: the engine and its source settings, the twelve filter settings, the filter type, the envelope settings, the <b>line of notes</b> (16 steps, accents, slides), the shift and the generator settings. Patches are <b>saved on the console</b> (<code>patches.dat</code>) and are still there at the next launch.</p>
+<div class="ok"><b>The easy way:</b> <b>hold R2</b> (on any page). A <b>patch panel</b> opens with the 8 slots (number, SAVED or EMPTY, engine; the current slot is highlighted). While R2 is held: <kbd>←</kbd> / <kbd>→</kbd> picks a slot <b>and loads it</b>, <kbd>A</kbd> reloads the current slot, <kbd>B</kbd> <b>saves</b> the TB into the current slot. A message confirms. Release R2 to close.</div>
+<table>
+<tr><th>Gesture</th><th>Effect</th></tr>
+<tr><td><b>PATCH</b> line (GENERATOR page) + <kbd>←</kbd> / <kbd>→</kbd></td><td>Picks slot 1 to 8 (the line shows <b>SAVED</b> or <b>EMPTY</b>)</td></tr>
+<tr><td>On the PATCH line: <kbd>B</kbd></td><td><b>Saves</b> the selected TB into the chosen slot</td></tr>
+<tr><td>On the PATCH line: <kbd>A</kbd></td><td><b>Recalls</b> the patch in the chosen slot</td></tr>
+<tr><td>Hold <kbd>R2</kbd> + <kbd>←</kbd> / <kbd>→</kbd></td><td><b>Quick recall</b>: previous / next slot, loaded at once</td></tr>
+<tr><td>Hold <kbd>R2</kbd> + <kbd>A</kbd> / <kbd>B</kbd></td><td>Recall / save the current slot without going through the list</td></tr>
+</table>
+<p>The current patch number is written on each TB strip (“PATCH 3*”: <b>*</b> = saved slot, <b>-</b> = empty). Patches belong to <b>the selected TB</b> (<kbd>L1</kbd> / <kbd>R1</kbd>), each with its own 8 slots. Recalling a patch during playback changes the sound and the line immediately.</p>
+<div class="note">A recall is instant and replaces the current line and settings of that TB: save what you want to keep first.</div>
+
+<h2>13. Audio output and oscilloscope</h2>
+<p><b>Level:</b> the master output is set to its maximum: a gain of ×3.0 followed by a soft limiter. Above 60 % of full scale the signal is compressed progressively instead of clipping, and the output never exceeds 100 %. The console&rsquo;s own system volume (PipeWire) was already at 100 %. If it is too loud, lower the VOLUME setting of a voice or the console volume.</p>
+<p>By default (<b>OUTPUT = SPLIT</b> in the menu), <b>TB1</b> goes entirely to the <b>left</b> channel and <b>TB2</b> entirely to the <b>right</b>; with <b>OUTPUT = STEREO</b> both TBs are centred on both channels. To hear the split together in the centre, use a stereo output or mix them externally. The <b>oscilloscope</b> on the synth pages shows the waveform of <b>each TB separately</b>, after its filter: it locks on a rising edge so the picture is steady and adapts to the amplitude. Faint <b>red and green ghosts</b> behind the trace work like a soft delay. The green gauge below shows the level.</p>
+
+<h2>14. Playing with the stick</h2>
+<div class="note"><b>Smoothness:</b> the stick is read at full resolution and the <b>dead zone is removed</b> from the value (it starts from zero at the edge of the zone, with no jump). CUTOFF and RESO are also smoothed <b>sample by sample</b> inside the voice (6 ms minimum, even with GLIDE low), so fast sweeps do not crackle. The Open303 engines only accept whole numbers from 0 to 127 for the cutoff, so their sweeps stay a little coarser.</div>
+<div class="note"><b>Vactrol smoothing:</b> the stick, and recorded movements when they replay, go through <b>vactrol</b>-style smoothing (menu, VACTROL line): the filter glides toward the stick position instead of following it at once. With the MOOG and PL engines the value is continuous (no steps); with the Open303 variants it is smoothed but coarser.</div>
+<p>The console has <b>one stick, on the left</b>: it drives the <b>selected voice</b> (change voice with <kbd>L1</kbd> / <kbd>R1</kbd>).</p>
+<ul>
+  <li><b>Up / down:</b> <b>CUTOFF</b> (push up to open the filter).</li>
+  <li><b>Left / right:</b> <b>RESO</b> (resonance).</li>
+</ul>
+<p>The movement is added to the <b>base setting</b> chosen in the list. When you release the stick the sound returns to that setting.</p>
+<h3>What the stick does when you let go (menu L2, line STICK)</h3>
+<p>The stick springs back to the centre by itself, but the program can <b>keep the position you left it at</b>. Three modes, chosen with the <b>STICK</b> line of the menu (the choice is remembered):</p>
+<table>
+<tr><th>Mode</th><th>What happens when you release the stick</th></tr>
+<tr><td><b>HOLD POSITION</b> (default)</td><td><b>The filter stays at the position you left the stick at.</b> It is not cumulative: the next time you move the stick, the new position <b>replaces</b> the old one. The CUTOFF / RESO values in the list and in the stick panel show the held value, and <b>a patch saved while a position is held stores that value</b> (§12). A <b>single click</b> on the stick (without moving it) releases the held position and the filter goes back to the setting in the list.</td></tr>
+<tr><td><b>SET VALUE</b></td><td>The position you left the stick at is <b>added to the CUTOFF / RESO setting itself</b>, like turning a knob: each gesture builds on the last (push up twice and the value rises twice). The slider then shows the new setting, which you can fine-tune with ←/→. There is nothing to release.</td></tr>
+<tr><td><b>SPRING</b></td><td>The stick only modulates temporarily: when you release it, the filter returns to the setting in the list.</td></tr>
+</table>
+<ul>
+  <li><b>One value everywhere:</b> in every mode, while you move the stick the list and the stick panel show <b>the same live value</b> (setting + stick). The list value is also what ←/→ adjusts.</li>
+  <li><b>How the position is captured:</b> when the stick springs back it passes through intermediate values in an instant, so the program takes the position you were holding about <b>90 ms before the release</b>. A very slow, deliberate return to the centre is read as a slightly late release.</li>
+  <li><b>Each voice</b> (TB1, TB2) has its own held position. Recalling a patch, or a RANDOM that changes the filter, releases it.</li>
+  <li><b>With recording:</b> a held position takes priority over a recorded loop while it lasts. Recording a new movement (click and hold, then move) replaces the loop and releases the held position. While you record, the stick does not change the setting.</li>
+  <li><b>Single click</b> on the stick: erases the recorded movement of the voice and, in HOLD POSITION, releases the held position.</li>
+</ul>
+<h3>Recording a movement</h3>
+<ol>
+  <li><b>Press and hold the stick</b> (click and hold), then <b>move it</b>: everything you do is recorded while you hold the click.</li>
+  <li><b>Release</b>: the movement now <b>loops</b>. The <b>FILTER LOOP</b> label shows its length.</li>
+</ol>
+<div class="ok"><b>No time limit, independent of the line.</b> The recording lasts <b>exactly as long as you hold the click</b> (up to 10 minutes). It is <b>not tied</b> to the 16-step line: a 3-second or a 40-second movement loops on its own length, so the note loop and the movement loop drift against each other and create evolving variations. The movement also plays when the sequencer is stopped.</div>
+<ul>
+  <li>A new recording <b>replaces</b> the previous movement of that voice.</li>
+  <li>If you move the stick <b>without clicking</b> during the loop, your <b>live</b> gesture goes on top of the recorded movement.</li>
+  <li>Each voice has its own movement. To record on TB2, select it first with <kbd>R1</kbd>.</li>
+</ul>
+<h3>Erasing the movement</h3>
+<p><b>A single click</b> on the stick, <b>without moving it</b>, erases the modulation of the selected voice (<b>red</b> flash on the ring).</p>
+<h3>The stick LEDs</h3>
+<p>The whole application is <b>white and grey</b>, LEDs included. <b>Green</b> and <b>red</b> are for recording and for the beat strobe; MIDI activity uses <span class="blue">blue</span>, white and <span class="vio">violet</span> (§7c).</p>
+<ul>
+  <li><b class="gr">Fast green blinking:</b> <b>recording</b> (click held). On screen a green “REC TB1” badge appears on every page, and the TB strip and the stick pad turn green.</li>
+  <li><b>White:</b> modulation. A white “comet” follows the <b>direction</b> of the stick on the ring, and its <b>brightness</b> follows the amount. It is also visible when a recorded movement <b>replays</b>.</li>
+  <li><b>Faint white over the whole ring:</b> a movement is looping, stick centred.</li>
+  <li><b>Dim red comet with green / red sparks:</b> the <b>bar clock and beat</b>, when the stick is idle and the sequence plays (§4).</li>
+  <li><b class="blue">Blue</b> / white / <b class="vio">violet</b> pairs: MIDI clock / note / CC received (§7c).</li>
+  <li><b class="red">Red</b> on the whole ring: only for an instant, when you <b>erase</b> the modulation.</li>
+</ul>
+
+<h2>15. Tips</h2>
+<ul>
+  <li><b>Two complementary lines:</b> put TB2 an octave higher (<b>OCTAVES</b> 1, same <b>ROOT</b>) with a lower density: it slips between the notes of TB1.</li>
+  <li><b>Classic sound:</b> WAVE SAW, RESO 80–100, ENVMOD 70–90, short DECAY (40–60), strong ACCENT.</li>
+  <li><b>Mute to build a track:</b> <kbd>M</kbd> (centre button) mutes / unmutes the selected voice: bring the lines in one after the other.</li>
+  <li><b>Living mutation:</b> MUTATE on 2 or 4 bars gives lines that keep changing while keeping the same colour.</li>
+  <li><b>Play and park the filter:</b> push the stick and let go: with HOLD POSITION the filter stays there (a click releases it) and a patch saved now stores that value (§14).</li>
+  <li><b>Hear VACTROL:</b> record a sudden stick movement, then replay it while moving VACTROL from 0 to 100 %.</li>
+  <li><b>Sync to a machine:</b> choose its interface in SOURCE, open the MIDI MONITOR to check clock and START, then start the machine.</li>
+</ul>
+
+<h2>16. Troubleshooting</h2>
+<table>
+<tr><th>Problem</th><th>Solution</th></tr>
+<tr><td>No sound</td><td>A new project is <b>empty</b>: add notes (<kbd>A</kbd> on the sequencer page) or press <kbd>Y</kbd> to generate a line. Check the console volume and that the voice is not <b>MUTED</b> (“MUTE” on its strip). Press <kbd>START</kbd>. With an external clock the program waits for START (§7b).</td></tr>
+<tr><td>The program does not start from the menu</td><td><kbd>Start</kbd> → <b>Game Settings</b> → <b>Update Gamelists</b>, then open <b>Ports</b>. The log is in <code>/storage/roms/ports/acid303/log.txt</code>.</td></tr>
+<tr><td>The filter stays open / closed after I release the stick</td><td>That is STICK = <b>HOLD POSITION</b>: the position is held on purpose (§14). Click the stick once to release it, move the stick to replace it, or set STICK = SPRING in the menu. With STICK = SET VALUE the position became the setting itself: adjust it with ←/→.</td></tr>
+<tr><td>The stick does nothing</td><td>It acts on the <b>selected</b> voice and has a small dead zone. Push firmly, and check the small square on the right of the roll.</td></tr>
+<tr><td>Nothing records</td><td>You must move the stick <b>while holding the click</b>: a click without movement erases instead of recording. The ring blinks green while recording.</td></tr>
+<tr><td>The LEDs do not light up</td><td>They are driven through the console&rsquo;s serial port: the program must run as root (it does from the Ports menu).</td></tr>
+<tr><td>VACTROL or GLIDE seems to do nothing</td><td>VACTROL only smooths stick movements (live or recorded). GLIDE needs notes of different pitches following each other closely; use 70–100 % to hear it (§6).</td></tr>
+<tr><td>The MIDI interface is not listed</td><td>Plug it in (the program checks every 2 s). If it still does not show, the console does not see it: try another hub or cable.</td></tr>
+<tr><td>The interface is listed but nothing arrives</td><td>See §7e (powered hub, routing, cables, transport messages).</td></tr>
+<tr><td>It follows the clock but never starts</td><td>It waits for MIDI START. If your machine does not send it, press <kbd>START</kbd> in the program to arm it (§7b).</td></tr>
+<tr><td>START (play) does nothing, the top bar says ARMED</td><td>SOURCE is set to a MIDI interface (external clock): <kbd>START</kbd> only <b>arms</b> the start, which happens on the next clock tick. If no clock arrives (the machine is stopped, or the interface is not receiving), nothing starts: the message says “ARMED - NO CLOCK”. To play on the program&rsquo;s own tempo, open the menu (L2) and set <b>SOURCE = INTERNAL</b>.</td></tr>
+<tr><td>The battery alert is pulsing</td><td>The charge is 25 % or less and the console is not charging; the alert gets stronger as the charge falls (§4). Plug the charger into the console&rsquo;s charging port.</td></tr>
+</table>
+
+<h2 id="changelog">17. Version 1.0 — what is in this release</h2>
+<table>
+<tr><th>Area</th><th>Features</th></tr>
+<tr><td><b>Voices and sound</b></td><td>Two TB-303 style voices; 16 sound engines (MOOG with 1, 2 or 5 oscillators or a sub-octave, nine Plaits sources, OPEN303, DEVFISH, TD-3); 24 dB Moog-style filter (also diode, 12 dB SVF and band-pass); variable WAVE (saw ↔ square blend, 0–127) on every engine; SUSTAIN, ATTACK, RELEASE, GATE and HOLD on every engine.</td></tr>
+<tr><td><b>Lines</b></td><td>TB-3PO random line generator, mutation, step editing (note, tie, accent, slide), shifting the sequence in time, global random (lines, sounds, tempo), 8 patches per voice.</td></tr>
+<tr><td><b>Stick</b></td><td>Cutoff / resonance on the stick, smooth full-resolution input, recording of movements of any length that loop, three release modes (HOLD POSITION, SET VALUE, SPRING), one value shared by the list, the stick panel and the patches.</td></tr>
+<tr><td><b>MIDI</b></td><td>Interface chosen in SOURCE with hot-plug; external clock sync (waits for START, 1 step = 6 ticks, ARMED fallback); clock / note / CC indicators on screen and on the stick LEDs; live MIDI MONITOR; notes and clock out.</td></tr>
+<tr><td><b>Interface</b></td><td>Pages (sequencer, synth, generator), L2 menu, patch panel, oscilloscope with ghosts, action flash, beat shown by a soft LED comet and the strobe square, muted tracks drawn very dark, battery indicator with an escalating low-battery alert, JetBrains Mono, minimal silent intro with a zoom-in blur.</td></tr>
+<tr><td><b>Output</b></td><td>Split (one voice per side) or stereo output; master at maximum with a soft limiter.</td></tr>
+</table>
+
+<h2>18. Credits and licence</h2>
+<p><b>FENTANYL-o3</b> (ACID 303 ×2) is by <b>ED SATURA</b> and is released under the <b>GNU General Public License, version 3 only (GPL-3.0-only)</b>, because it is built on GPL code. The complete corresponding source code is distributed with it (see the README of the release).</p>
+<table>
+<tr><th>Component</th><th>Origin</th><th>Licence</th></tr>
+<tr><td>Sound engines, 303 voice and line generator</td><td><b>X0X</b>, a fork of <a href="https://github.com/hugelton/Felucca" style="color:var(--o)">Felucca</a> (Leo Kuroshita, Hügelton Instruments). The 303 (<code>bass303</code>) is ported from <b>schwung-303</b> (Charles Vestal): <b>Open303</b> by Robin Schmidt (MIT), Devilfish extensions after jc303 (midilab), RAT drive after dm-Rat (Dave Mollen). The line generator (<code>tb3po</code>) is ported from <b>schwung-tb3po</b> (Charles Vestal), itself a port of the <b>TB_3PO</b> applet of the Phazerville Hemisphere Suite (djphazer and contributors). This release changes <code>bass303</code> (WAVE saw ↔ square blend).</td><td>GPL-3.0 (Open303 parts MIT)</td></tr>
+<tr><td>Plaits sources (optional engines) and Clouds reverb</td><td><b>Mutable Instruments</b>, Copyright Émilie Gillet</td><td>MIT</td></tr>
+<tr><td>Ed satura logos and the FENTANYL-o3 name artwork</td><td>© <b>Ed satura</b></td><td>CC BY-NC-ND 4.0 (artwork only)</td></tr>
+<tr><td>JetBrains Mono (text)</td><td>The JetBrains Mono Project Authors</td><td>SIL OFL 1.1</td></tr>
+<tr><td>Anton (used to draw the logo lettering)</td><td>Vernon Adams</td><td>SIL OFL 1.1</td></tr>
+<tr><td>stb_truetype</td><td>Sean Barrett</td><td>Public domain / MIT</td></tr>
+</table>
+<p>TB-303, TR-808 and TR-909 are trademarks of Roland Corporation, used here only to describe what the sounds emulate. This program is independent: it is not affiliated with, endorsed by or supported by Roland, Mutable Instruments, M-VAVE, Anbernic or ROCKNIX.</p>
+
+<footer>FENTANYL-o3 (ACID 303 ×2) · ED SATURA · v1.0 · for Anbernic RG40XX V / ROCKNIX</footer>
+</main>
+</body>
+</html>

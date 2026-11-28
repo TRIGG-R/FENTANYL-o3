@@ -1,0 +1,85 @@
+Changes made to third-party source for FENTANYL-o3 1.0 (WAVE: continuous saw/square blend)
+
+--- bass303.c (upstream X0X)
++++ bass303.c (this release)
+@@ -41,7 +41,6 @@
+ 
+ /* ---- parameters ------------------------------------------------------------------------ */
+ 
+-static const char *const wave_names[] = { "Saw", "Sqr" };
+ static const char *const drv_names[] = { "Off", "Soft", "RAT" };
+ 
+ /* defaults are schwung-303's (every knob at 0.5, Devilfish values stock), except Volume,
+@@ -52,7 +51,7 @@
+     { "EnvMod", 127, 64, 0 },        /* 0 .. 100 % */
+     { "Decay", 127, 64, 0 },         /* 200 .. 2000 ms, exponential (stock 303 range) */
+     { "Accent", 127, 64, 0 },        /* 0 .. 100 % */
+-    { "Wave", 1, 0, wave_names },
++    { "Wave", 127, 0, 0 },           /* 0 = saw, 127 = square, a blend of the two in between */
+     { "Tune", 127, 64, 0 },          /* A4 = 440 + (pot - 64) * 0.625 Hz: 400 .. 479.4 */
+     { "Volume", 127, 96, 0 },        /* -60 .. 0 dB; 96 = -14.6 dB: peaks ~0.5 (schwung-303: 102) */
+     { "Drive", 127, 0, 0 },          /* 0 = bypass */
+@@ -517,6 +516,7 @@
+ #endif
+     b->dc.x1 = b->dc.x2 = b->dc.y1 = b->dc.y2 = 0.0f;
+     b->hp1_x1 = b->hp1_y1 = 0.0f;
++    b->wb_x1 = b->wb_y1 = 0.0f;
+     b->f_y1 = b->f_y2 = b->f_y3 = b->f_y4 = b->fb_x1 = b->fb_y1 = 0.0f;
+ #if BASS303_OS >= 2
+     for (i = 0; i < 6; i++)
+@@ -1205,13 +1205,33 @@
+     bass303_cs_t cs[BASS303_SUB];
+     run_control(b, cs, ab, n);
+     if (nos == BASS303_OS) {
+-        if (b->wave)
++        if (b->wave >= 127) {
+             run_osc_sqr(b, cs, osb, n);
+-        else
++        } else if (b->wave <= 0) {
++            run_osc_saw(b, cs, osb, n);
++        } else {                                               /* blend: both oscillators from the same phase, each with its own highpass */
++            float sq[BASS303_SUB * BASS303_OS];
++            const float w = (float)b->wave / 127.0f;
++            const float ph = b->phase, sx = b->wb_x1, sy = b->wb_y1;
++            float x1, y1;
++            int i;
+             run_osc_saw(b, cs, osb, n);
++            x1 = b->hp1_x1;
++            y1 = b->hp1_y1;
++            b->phase = ph;
++            b->hp1_x1 = sx;
++            b->hp1_y1 = sy;
++            run_osc_sqr(b, cs, sq, n);
++            b->wb_x1 = b->hp1_x1;
++            b->wb_y1 = b->hp1_y1;
++            b->hp1_x1 = x1;
++            b->hp1_y1 = y1;
++            for (i = 0; i < n * BASS303_OS; i++)
++                osb[i] += (sq[i] - osb[i]) * w;
++        }
+         run_ladder(b, cs, osb, n);
+     } else {                                                   /* (lite) */
+-        osc_samples(b, cs, osb, n, nos, b->wave);
++        osc_samples(b, cs, osb, n, nos, b->wave >= 64);
+         ladder_samples(b, cs, osb, n, nos);
+     }
+ }
+--- bass303.h (upstream X0X)
++++ bass303.h (this release)
+@@ -106,7 +106,7 @@
+     float amp_scaler;        /* volume, linear */
+     float decay_c, accdec_c; /* main-envelope multipliers for normal / accented notes */
+     float slew_c;            /* pitch slew-limiter coefficient */
+-    int wave;                /* 0 saw, 1 square */
++    int wave;                /* 0..127: 0 saw, 127 square, in between a blend of the two */
+     int drv_type;
+     float drv_makeup;        /* after the drive: makeup gain */
+     /* the pots' moves, smoothed (bass303.c, "slew"): the Drive the drive runs at, its share of the output
+@@ -140,6 +140,7 @@
+     int amp_trig;            /* next sample is the attack */
+     bass303_df1_t dc;
+     float hp1_x1, hp1_y1;
++    float wb_x1, wb_y1;      /* highpass state of the square half of a saw/square blend */
+     float f_y1, f_y2, f_y3, f_y4, fb_x1, fb_y1;   /* TeeBeeFilter */
+ #if BASS303_OS >= 2
+     bass303_ap_t hb1[6];                 /* 2x -> 1x halfband */

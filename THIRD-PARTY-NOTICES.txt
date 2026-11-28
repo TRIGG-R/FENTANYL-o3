@@ -1,0 +1,60 @@
+THIRD-PARTY NOTICES — FENTANYL-o3 1.0
+
+FENTANYL-o3 is released under the GNU General Public License, version 3 only (GPL-3.0-only, see LICENSE).
+It contains or is built from the following components.
+
+1. X0X  (GPL-3.0-only) — a fork of Felucca (https://github.com/hugelton/Felucca), Copyright (C) 2026 Leo Kuroshita,
+   Hugelton Instruments. Used here: the 303 voice (dsp/bass303.*), the line generator (seq/tb3po.*, seq/pattern.h) and shared headers
+   (dsp/x0x_param.h, dsp/fastmath.h). Their origins, as recorded by X0X (LICENSING.md, included in third_party/x0x/):
+   - dsp/bass303*: ported from schwung-303 (https://github.com/charlesvestal/schwung-303): Open303 by Robin Schmidt (MIT),
+     Devilfish extensions after jc303 (midilab), RAT drive after dm-Rat (Dave Mollen). GPL-3.0 (Open303 parts MIT).
+   - seq/tb3po*: ported from schwung-tb3po (https://github.com/charlesvestal/schwung-tb3po), itself a port of the Phazerville
+     Hemisphere Suite TB_3PO applet (djphazer and contributors). GPL-3.0.
+   MODIFICATION: for this release dsp/bass303.c and dsp/bass303.h were changed so that the WAVE setting is a continuous
+   saw <-> square blend (0..127) instead of a two-position switch. The change is listed in MODIFICATIONS.txt.
+
+2. Plaits and Clouds (https://github.com/pichenettes/eurorack) and stmlib — Copyright Emilie Gillet, MIT licence (text below).
+   Used here: the Plaits synthesis engines as optional oscillators, and the Clouds reverb.
+
+3. JetBrains Mono — Copyright The JetBrains Mono Project Authors, SIL Open Font License 1.1 (licenses/OFL-JetBrainsMono.txt).
+   Bundled as jetbrainsmono_med.ttf and used for all text.
+
+4. Anton — Copyright Vernon Adams, SIL Open Font License 1.1 (licenses/OFL-Anton.txt). Used (not bundled) to draw the lettering
+   of the FENTANYL-o3 name artwork (assets/logo_name_*.raw), see tools/make_logos.py.
+
+5. stb_truetype.h — Sean Barrett, public domain / MIT (dual-licensed, see the header). Included as src/stb_truetype.h.
+
+6. SDL2 — zlib licence. Not bundled: the program uses the SDL2 library already installed on ROCKNIX.
+
+ARTWORK: the Ed satura logos (assets/logo_full.raw, logo_head.raw) and the FENTANYL-o3 name artwork (logo_name_*.raw) are (c) Ed satura,
+licensed under CC BY-NC-ND 4.0 (https://creativecommons.org/licenses/by-nc-nd/4.0/), see ASSETS-LICENSE.txt. They are not covered by the GPL.
+
+TRADEMARKS: TB-303, TR-808 and TR-909 are trademarks of Roland Corporation, used only to describe what the sounds emulate.
+This program is independent: it is not affiliated with, endorsed by or supported by Roland, Mutable Instruments, M-VAVE,
+Anbernic or ROCKNIX.
+
+----------------------------------------------------------------------------------------------------------------------------
+MIT licence of Plaits / Clouds / stmlib (from stmlib/LICENSE):
+
+Except when noted otherwise, all code is copyright Emilie Gillet and is
+released under the MIT License with the following notice:
+
+Copyright 2012 Emilie Gillet.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
