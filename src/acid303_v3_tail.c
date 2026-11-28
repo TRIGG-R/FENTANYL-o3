@@ -1003,7 +1003,7 @@ static void draw_synth_page(void)
 static void draw_flash(void)
 {
     Uint32 now = SDL_GetTicks(), age = now - flash_start, since = now - flash_t;
-    int w, h = 38, x, y = 394, blink, lv = 255;
+    int w, h = 38, x, y = 3, blink, lv = 255;
     if (!flash_a[0] || since > 1500)
         return;
     w = text_w(2, flash_a) + 20;
@@ -1011,7 +1011,9 @@ static void draw_flash(void)
         w = text_w(1, flash_b) + 20;
     if (w < 100) w = 100;
     if (w > 330) w = 330;
-    x = 640 - w - 4;
+    x = 282 - w / 2;                                     /* en haut, au centre de l'espace libre de la barre (entre le tempo et la batterie) */
+    if (x < 4) x = 4;
+    if (x + w > 636) x = 636 - w;
     blink = age < 140;                                   /* 0-70 ms : vert, 70-140 ms : rouge, puis blanc */
     if (since > 1100)
         lv = (int)(255 * (1500 - since) / 400);

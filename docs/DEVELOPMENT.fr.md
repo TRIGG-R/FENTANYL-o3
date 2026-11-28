@@ -71,6 +71,9 @@ Dossier `../release/` : `FENTANYL-o3-1.0/` (paquet à installer), `FENTANYL-o3-1
 ## Intro
 `draw_splash` (head), `SPLASH_MS` 4400 ms : version **minimale** voulue par l'utilisateur. Trois couches RVB (`tri_logo3d` à plat), floues puis nettes, qui fusionnent en blanc. Pas de son, aucun autre effet. Tout le reste a été essayé puis retiré (jugé laid ou cliché : rotation 3D, épaisseur, éclairs, onde de choc, tremblement, son, bandes cinémascope — qui coupaient le haut du logo —, fuites de lumière, filet anamorphique, halo, grain, vignettage). **Ne pas les remettre sans demande.** Anciennes sources : `acid303_v3_head.bak3*`. LED de l'intro : onde rouge seule qui tourne et s'éteint à la fusion (`splash_p`). Test : `ACID_SPLASH=1 ACID_SPLASH_T=ms ACID_SHOT=f.bmp`.
 
+## Flash d'action
+`draw_flash` (tail) : la fenêtre d'information qui s'affiche à chaque action est en **haut** de l'écran (y = 3, centrée sur x = 282 dans l'espace libre de la barre entre le tempo et la batterie ; largeur 100–330), et non plus en bas à droite. Test : `ACID_FLASH="ligne1|ligne2"`.
+
 ## Démarrage
 Le projet démarre **vide** (`memset` des pas des deux voix après `voice_init` dans `main`) ; `rand_scope` vaut 1 (LINES : lignes seulement, sans le son ni le tempo) par défaut. Les patchs, eux, restent sauvegardés.
 
