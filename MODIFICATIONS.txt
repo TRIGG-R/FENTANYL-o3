@@ -1,4 +1,4 @@
-Changes made to third-party source for FENTANYL-o3 1.0 (WAVE: continuous saw/square blend)
+Changes made to third-party source for FENTANYL-o3 1.0.1 (WAVE: continuous saw/square blend)
 
 --- bass303.c (upstream X0X)
 +++ bass303.c (this release)

@@ -1,4 +1,4 @@
-# Building FENTANYL-o3 1.0
+# Building FENTANYL-o3 1.0.1
 
 The program is plain C (SDL2) plus a small C++ part (Plaits / Clouds by Mutable Instruments).
 

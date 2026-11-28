@@ -36,7 +36,7 @@
 #include "acid_voice.h"
 
 #define APP_NAME "FENTANYL-o3"
-#define APP_VERSION "1.0"
+#define APP_VERSION "1.0.1"
 #define SR 44100
 #define NV 2
 #define W 640

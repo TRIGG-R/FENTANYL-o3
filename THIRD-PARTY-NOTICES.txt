@@ -1,4 +1,4 @@
-THIRD-PARTY NOTICES — FENTANYL-o3 1.0
+THIRD-PARTY NOTICES — FENTANYL-o3 1.0.1
 
 FENTANYL-o3 is released under the GNU General Public License, version 3 only (GPL-3.0-only, see LICENSE).
 It contains or is built from the following components.
