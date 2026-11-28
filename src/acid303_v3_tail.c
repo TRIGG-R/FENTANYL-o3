@@ -1300,6 +1300,10 @@ int main(int argc, char **argv)
     V[1].part.gen.density = 55;
     memset(V[0].part.step, 0, sizeof V[0].part.step);            /* le projet commence vide : aucune note, les deux lignes sont a ecrire (ou a generer avec Y) */
     memset(V[1].part.step, 0, sizeof V[1].part.step);
+    if (getenv("ACID_DEMO")) {                                      /* essai / captures d'ecran : deux lignes generees au lieu d'un projet vide */
+        tb3po_generate(&V[0].part);
+        tb3po_generate(&V[1].part);
+    }
     set_tempo(100);
     settings_load();
     if (getenv("ACID_OUT"))

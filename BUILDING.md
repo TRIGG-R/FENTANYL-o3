@@ -24,7 +24,7 @@ Requirements: clang, clang++, SDL2 (`sdl2-config`).
 
 ## Test switches (environment variables)
 
-`ACID_SHOT=file.bmp` saves a screenshot after a few frames and quits; `ACID_PAGE` (0 sequencer, 1 synth, 2 generator), `ACID_MENU=1`,
+`ACID_DEMO=1` generates two lines instead of the empty project (for screenshots); `ACID_SHOT=file.bmp` saves a screenshot after a few frames and quits; `ACID_PAGE` (0 sequencer, 1 synth, 2 generator), `ACID_MENU=1`,
 `ACID_MON=1` (MIDI monitor), `ACID_AUTOPLAY=1`, `ACID_ENG=n`, `ACID_BATT=n` (simulated battery), `ACID_MIDI_DEV=/path/fifo` with
 `ACID_MIDI=1` (simulated MIDI input), `ACID_DEBUG=1` (state on stderr), `ACID_SELFTEST=1` (patch save/load test),
 `ACID_SPLASH=1` `ACID_SPLASH_T=ms` (intro frame), `ACID_NOSPLASH=1`.
