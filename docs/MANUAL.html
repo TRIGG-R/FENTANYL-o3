@@ -162,7 +162,7 @@
   <li><b>No START?</b> Some machines only send clock. Pressing <kbd>START</kbd> in the program then <b>arms</b> it (<b>ARMED</b> in the top bar): it starts on the <b>next clock tick</b>. Pressing again before it starts disarms; pressing during playback stops. Without a START message the program cannot know where your machine&rsquo;s beat 1 is, so its step 1 is not necessarily aligned with it.</li>
   <li>Choosing an interface as SOURCE stops playback so it can wait for START. Going back to INTERNAL lets it run on its own tempo again.</li>
 </ul>
-<div class="note"><b>Timing.</b> Steps are triggered when the program reads the port (about every 10 ms) and rendered in audio blocks of about 11 ms, so a step can be late by roughly 10–20 ms compared with the ideal tick. The program follows <b>START, STOP, CONTINUE and clock</b>; the song position (SPP) is shown in the monitor but not followed.</div>
+<div class="note"><b>Timing.</b> The MIDI input is read by a dedicated thread that wakes up as soon as a byte arrives, so clock, START, STOP and CONTINUE act on arrival, and the tempo is measured on the real arrival times of the ticks. Steps are then rendered in audio blocks of 128 samples (about 3 ms). The program follows <b>START, STOP, CONTINUE and clock</b>; the song position (SPP) is shown in the monitor but not followed. If the sound crackles on a very busy pattern, the audio block can be enlarged with the <code>ACID_BUF</code> environment variable (for example 256).</div>
 
 <h3>7c. Activity LEDs and icons</h3>
 <p>While an interface is open, incoming data is shown on the <b>ring of LEDs around the stick</b> (when it is not flashing for recording or erasing) and by the <b>three icons</b> next to the interface name in the menu:</p>
