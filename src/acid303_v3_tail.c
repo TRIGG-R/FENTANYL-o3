@@ -1330,7 +1330,7 @@ int main(int argc, char **argv)
     want.freq = SR;
     want.format = AUDIO_F32SYS;
     want.channels = 2;
-    want.samples = 512;
+    want.samples = getenv("ACID_BUF") ? atoi(getenv("ACID_BUF")) : 128;      /* petit tampon : moins de latence (2,9 ms a 128) */
     want.callback = audio_cb;
     adev = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
     if (!adev) {
@@ -1365,6 +1365,7 @@ int main(int argc, char **argv)
     if (getenv("ACID_DECAY")) { eset(0, BASS303_DECAY, atoi(getenv("ACID_DECAY"))); eset(1, BASS303_DECAY, atoi(getenv("ACID_DECAY"))); }
     if (getenv("ACID_HOLD")) { V[0].hold = V[1].hold = 1; }
     midi_open();
+    midi_thread_start();
     if (getenv("ACID_MIDI")) {                           /* essai : mode MIDI et source horloge impose */
         midi_mode = atoi(getenv("ACID_MIDI")) & 3;
         clock_src = (midi_mode & 1) ? 1 : 0;
@@ -1584,6 +1585,8 @@ int main(int argc, char **argv)
         SDL_Delay(8);
     }
     led_off();
+    midi_run = 0;
+    pthread_join(midi_th, NULL);
     SDL_CloseAudioDevice(adev);
     SDL_Quit();
     return 0;

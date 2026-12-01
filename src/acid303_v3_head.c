@@ -29,6 +29,10 @@
 #define STB_TRUETYPE_IMPLEMENTATION
 #include "stb_truetype.h"
 #include <errno.h>
+#include <poll.h>
+#include <pthread.h>
+#include <sched.h>
+#include <time.h>
 #include "bass303.h"
 #include "tb3po.h"
 #include "pattern.h"
@@ -96,7 +100,7 @@ static int clk_acc = 0;
 static volatile float master_peak = 0.0f;       /* crete de la sortie (essais : ACID_DEBUG) */
 /* horloge externe : la sequence avance d'un pas tous les 6 tops (24 par noire) et ne demarre qu'a MIDI START */
 static volatile int ext_pend = 0;                /* pas a jouer (groupes de 6 tops recus) */
-static int ext_first = 0, ext_tc = 0, ext_armed = 0;   /* ext_armed : PLAY appuye en attendant, demarre au prochain top (machines qui n'envoient pas START) */             /* premier pas apres START : on le joue sans avancer ; position dans le groupe de 6 */
+static volatile int ext_first = 0, ext_tc = 0, ext_armed = 0;   /* ext_armed : PLAY appuye en attendant, demarre au prochain top (machines qui n'envoient pas START) */             /* premier pas apres START : on le joue sans avancer ; position dans le groupe de 6 */
 /* oscilloscope : les derniers echantillons de chaque TB (apres le filtre) */
 #define SCOPE_N 4096
 static float scope_buf[NV][SCOPE_N];
@@ -346,7 +350,7 @@ static uint8_t mq[8192];
 static volatile unsigned mq_w = 0, mq_r = 0;
 static float midi_bpm_in = 0.0f;
 static int midi_ticks = 0;
-static Uint32 midi_beat_t[6];
+static double midi_beat_t[6];                            /* heures d'arrivee des temps (microsecondes, CLOCK_MONOTONIC) */
 static int midi_nbeat = 0;
 
 static void midi_push(const uint8_t *b, int n)          /* appeler avec le verrou audio, ou depuis la callback */
@@ -415,7 +419,10 @@ static void midi_scan(void)
     if (d) closedir(d);
 }
 
-static void midi_close(void)
+static pthread_mutex_t midi_mu = PTHREAD_MUTEX_INITIALIZER;   /* protege midi_fd entre le fil MIDI et le fil principal */
+static volatile int midi_err = 0;                        /* le fil MIDI a vu l'interface disparaitre */
+
+static void midi_close_nl(void)
 {
     if (midi_fd >= 0)
         close(midi_fd);
@@ -425,6 +432,13 @@ static void midi_close(void)
     midi_bpm_in = 0.0f;
 }
 
+static void midi_close(void)
+{
+    pthread_mutex_lock(&midi_mu);
+    midi_close_nl();
+    pthread_mutex_unlock(&midi_mu);
+}
+
 static int midi_busy = 0;                                /* le port existe mais un autre programme le tient ouvert */
 
 static void midi_open_sel(int i)
@@ -432,12 +446,15 @@ static void midi_open_sel(int i)
     int fd;
     if (i < 0 || i >= nports)
         return;
-    midi_close();
+    pthread_mutex_lock(&midi_mu);
+    midi_close_nl();
+    midi_err = 0;
     fd = open(mports[i].path, O_RDWR | O_NONBLOCK | O_NOCTTY);
     if (fd < 0)
         fd = open(mports[i].path, O_RDONLY | O_NONBLOCK | O_NOCTTY);
     if (fd < 0) {
         midi_busy = (errno == EBUSY);                    /* un seul programme peut lire un port MIDI a la fois */
+        pthread_mutex_unlock(&midi_mu);
         return;
     }
     midi_busy = 0;
@@ -445,6 +462,7 @@ static void midi_open_sel(int i)
     midi_sel = i;
     snprintf(midi_name, sizeof midi_name, "%s", mports[i].label);
     snprintf(midi_pref, sizeof midi_pref, "%s", mports[i].key);
+    pthread_mutex_unlock(&midi_mu);
 }
 
 static void midi_open(void)                              /* choix automatique : l'interface retenue, sinon la premiere */
@@ -476,8 +494,11 @@ static void midi_refresh(void)                           /* branchement / debran
 }
 
 static void do_play(void);
+static void flash(const char *a, const char *b);
 static void ext_start(int cont);
 static void ext_stop(void);
+static void ext_start_nf(int cont);
+static void ext_stop_nf(void);
 
 /* moniteur MIDI en temps reel (aide au diagnostic) : octets recus, messages decodes, nombre de tops d'horloge */
 #define MON_N 4
@@ -565,11 +586,77 @@ static void mon_byte(uint8_t b, Uint32 now)
     mon_add(now, s);
 }
 
-static void midi_in_byte(uint8_t b, Uint32 now)
+/* ---- entree MIDI temps reel : un fil dedie, reveille par poll() des qu'un octet arrive.
+ * Les octets temps reel (horloge, START, CONTINUE, STOP) sont traites ici, avec l'heure exacte d'arrivee ;
+ * tous les octets sont aussi passes au fil principal (moniteur, voyants, CC, notes) par une file. */
+static double now_us(void)
 {
-    mon_byte(b, now);
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (double)ts.tv_sec * 1e6 + (double)ts.tv_nsec / 1e3;
+}
+
+typedef struct { uint8_t b; Uint32 t; } rxb_t;
+static rxb_t rxq[4096];
+static volatile unsigned rxq_w = 0, rxq_r = 0;
+static volatile int midi_run = 1;
+static pthread_t midi_th;
+static volatile int ev_flash = 0;                        /* 1 START, 2 CONTINUE, 3 STOP : message a afficher par le fil principal */
+
+static void midi_rt_byte(uint8_t b, double t_us)         /* fil MIDI */
+{
+    if (b == 0xF8) {                                     /* horloge : 24 par noire */
+        if (clock_src == 1 && ext_armed && !playing) {   /* arme : le premier top recu lance la sequence */
+            ext_armed = 0;
+            ext_start_nf(0);
+            ev_flash = 1;
+        }
+        if (clock_src == 1 && playing) {                 /* un pas tous les 6 tops : sans verrou, la callback audio le voit au prochain bloc */
+            if (ext_tc == 0 && __atomic_load_n(&ext_pend, __ATOMIC_RELAXED) < 2)
+                __atomic_fetch_add(&ext_pend, 1, __ATOMIC_RELEASE);
+            ext_tc = (ext_tc + 1) % 6;
+        }
+        if (midi_ticks == 23)
+            midi_clk_t = SDL_GetTicks();                 /* une impulsion par temps */
+        if (++midi_ticks >= 24) {
+            midi_ticks = 0;
+            if (midi_nbeat < 6)
+                midi_beat_t[midi_nbeat++] = t_us;
+            else {
+                memmove(midi_beat_t, midi_beat_t + 1, 5 * sizeof midi_beat_t[0]);
+                midi_beat_t[5] = t_us;
+            }
+            if (midi_nbeat >= 3) {
+                const double ms = (midi_beat_t[midi_nbeat - 1] - midi_beat_t[0]) / (double)(midi_nbeat - 1) / 1000.0;
+                if (ms > 150.0 && ms < 1100.0) {
+                    midi_bpm_in = (float)(60000.0 / ms);
+                    if (clock_src == 1) {
+                        const int nb = (int)(midi_bpm_in + 0.5f);
+                        if (nb != bpm) {
+                            SDL_LockAudioDevice(adev);
+                            set_tempo(nb);
+                            SDL_UnlockAudioDevice(adev);
+                        }
+                    }
+                }
+            }
+        }
+    } else if ((b == 0xFA || b == 0xFB) && clock_src == 1) {      /* demarrage / reprise : le premier top suivant joue le premier pas */
+        midi_ticks = 0;
+        midi_nbeat = 0;
+        ext_start_nf(b == 0xFB);
+        ev_flash = b == 0xFB ? 2 : 1;
+    } else if (b == 0xFC && clock_src == 1) {                      /* arret */
+        ext_stop_nf();
+        ev_flash = 3;
+    }
+}
+
+static void midi_ui_byte(uint8_t b, Uint32 now)          /* fil principal : moniteur, voyants */
+{
     static uint8_t status = 0, d0 = 0;
     static int nd = 0;
+    mon_byte(b, now);
     if (b < 0xF8) {                                      /* messages de voie : controles (CC) et notes */
         if (b & 0x80) {
             status = b;
@@ -591,57 +678,94 @@ static void midi_in_byte(uint8_t b, Uint32 now)
             }
         }
     }
-    if (b == 0xF8) {                                     /* horloge : 24 par noire */
-        if (clock_src == 1 && ext_armed && !playing) {   /* arme : le premier top recu lance la sequence */
-            ext_armed = 0;
-            ext_start(0);
+}
+
+static void *midi_thread(void *arg)
+{
+    struct sched_param sp;
+    uint8_t buf[256], ob[128];
+    (void)arg;
+    memset(&sp, 0, sizeof sp);
+    sp.sched_priority = 40;
+    if (pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp) != 0 && getenv("ACID_DEBUG"))
+        fprintf(stderr, "midi thread : temps reel refuse (%d)\n", errno);
+    while (midi_run) {
+        struct pollfd pf;
+        int r;
+        pthread_mutex_lock(&midi_mu);
+        if (midi_fd < 0) {
+            pthread_mutex_unlock(&midi_mu);
+            usleep(5000);
+            continue;
         }
-        if (clock_src == 1 && playing) {                 /* un pas tous les 6 tops */
-            SDL_LockAudioDevice(adev);
-            if (ext_tc == 0 && ext_pend < 2) ext_pend++;
-            ext_tc = (ext_tc + 1) % 6;
-            SDL_UnlockAudioDevice(adev);
+        while (mq_r != mq_w) {                           /* sortie : ecrite sans attendre la prochaine image */
+            int cnt = 0;
+            __sync_synchronize();
+            while (mq_r != mq_w && cnt < 128)
+                ob[cnt++] = mq[(mq_r++) & 8191u];
+            if (write(midi_fd, ob, (size_t)cnt) < 0 && errno != EAGAIN)
+                break;
         }
-        if (midi_ticks == 23)
-            midi_clk_t = now;                            /* une impulsion par temps */
-        if (++midi_ticks >= 24) {
-            midi_ticks = 0;
-            if (midi_nbeat < 6)
-                midi_beat_t[midi_nbeat++] = now;
-            else {
-                memmove(midi_beat_t, midi_beat_t + 1, 5 * sizeof midi_beat_t[0]);
-                midi_beat_t[5] = now;
-            }
-            if (midi_nbeat >= 3) {
-                float ms = (float)(midi_beat_t[midi_nbeat - 1] - midi_beat_t[0]) / (float)(midi_nbeat - 1);
-                if (ms > 150.0f && ms < 1100.0f) {
-                    midi_bpm_in = 60000.0f / ms;
-                    if (clock_src == 1) {
-                        SDL_LockAudioDevice(adev);
-                        set_tempo((int)(midi_bpm_in + 0.5f));
-                        if (getenv("ACID_DEBUG")) fprintf(stderr, "tempo MIDI %d\n", bpm);
-                        SDL_UnlockAudioDevice(adev);
+        pf.fd = midi_fd;
+        pf.events = POLLIN;
+        pf.revents = 0;
+        r = poll(&pf, 1, 1);                             /* 1 ms au plus : reveil immediat a l'arrivee d'un octet */
+        if (r > 0 && (pf.revents & POLLIN)) {
+            ssize_t n = read(midi_fd, buf, sizeof buf);
+            const double t = now_us();
+            const Uint32 tm = SDL_GetTicks();
+            if (n > 0) {
+                ssize_t i;
+                for (i = 0; i < n; i++) {
+                    midi_rt_byte(buf[i], t);
+                    if (rxq_w - rxq_r < 4096u) {
+                        rxq[rxq_w & 4095u].b = buf[i];
+                        rxq[rxq_w & 4095u].t = tm;
+                        __sync_synchronize();
+                        rxq_w++;
                     }
                 }
+            } else if (n < 0 && errno != EAGAIN && errno != EINTR) {
+                midi_err = 1;
             }
+        } else if (r > 0 && (pf.revents & (POLLERR | POLLHUP | POLLNVAL))) {
+            midi_err = 1;
         }
-    } else if ((b == 0xFA || b == 0xFB) && clock_src == 1) {      /* demarrage / reprise : le premier top suivant joue le premier pas */
-        midi_ticks = 0;
-        midi_nbeat = 0;
-        ext_start(b == 0xFB);
-    } else if (b == 0xFC && clock_src == 1) {                      /* arret */
-        ext_stop();
+        pthread_mutex_unlock(&midi_mu);
+        if (midi_err)
+            usleep(5000);
     }
+    return NULL;
+}
+
+static void midi_thread_start(void)
+{
+    if (pthread_create(&midi_th, NULL, midi_thread, NULL) != 0)
+        fprintf(stderr, "midi thread : echec\n");
 }
 
 static void midi_pump(Uint32 now)
 {
-    uint8_t buf[256];
-    ssize_t n;
     static Uint32 last_scan = 0;
     if (mon_clk_live && now - mon_last_clk > 1000) {     /* plus d'horloge depuis 1 s */
         mon_clk_live = 0;
         mon_add(now, "CLOCK LOST");
+    }
+    if (ev_flash) {
+        const int e = ev_flash;
+        ev_flash = 0;
+        if (e == 3) flash("MIDI STOP", "WAITING FOR START");
+        else flash(e == 2 ? "MIDI CONTINUE" : "MIDI START", "FOLLOWING CLOCK");
+    }
+    if (midi_err) {                                      /* interface debranchee */
+        midi_close();
+        midi_err = 0;
+    }
+    while (rxq_r != rxq_w) {                             /* octets recus par le fil MIDI */
+        const rxb_t *e = &rxq[rxq_r & 4095u];
+        midi_ui_byte(e->b, e->t);
+        __sync_synchronize();
+        rxq_r++;
     }
     if (getenv("ACID_DEBUG")) {
         static Uint32 dbg = 0;
@@ -651,22 +775,6 @@ static void midi_pump(Uint32 now)
         last_scan = now;
         midi_refresh();
     }
-    if (midi_fd < 0)
-        return;
-    while (mq_r != mq_w) {                              /* sortie */
-        int cnt = 0;
-        while (mq_r != mq_w && cnt < 128)
-            buf[cnt++] = mq[(mq_r++) & 8191u];
-        if (write(midi_fd, buf, (size_t)cnt) < 0 && errno != EAGAIN)
-            break;
-    }
-    while ((n = read(midi_fd, buf, sizeof buf)) > 0) {   /* entree : toujours lue, pour les voyants ; l'horloge agit si SOURCE = MIDI */
-        ssize_t i;
-        for (i = 0; i < n; i++)
-            midi_in_byte(buf[i], now);
-    }
-    if (n < 0 && errno != EAGAIN && errno != EINTR)      /* interface debranchee */
-        midi_close();
 }
 
 static int is_ext(const voice_t *v) { return ENGS[v->eng_i].mi >= 0; }       /* source = moteur de Plaits */
@@ -933,8 +1041,8 @@ static void audio_cb(void *ud, Uint8 *stream, int len)
         if (playing) {
             int fire = 0;
             if (clock_src == 1) {                                /* horloge externe : un pas par groupe de 6 tops */
-                if (ext_pend > 0) {
-                    ext_pend--;
+                if (__atomic_load_n(&ext_pend, __ATOMIC_ACQUIRE) > 0) {
+                    __atomic_fetch_sub(&ext_pend, 1, __ATOMIC_RELAXED);
                     if (ext_first) ext_first = 0;
                     else advance_step();
                     step_pos = 0;
@@ -1270,11 +1378,11 @@ static void change_row(int row, int dir, int fast)
     SDL_UnlockAudioDevice(adev);
 }
 
-static void ext_start(int cont)
+static void ext_start_nf(int cont)                       /* sans message : appelable depuis le fil MIDI */
 {
     SDL_LockAudioDevice(adev);
     playing = 1;
-    ext_pend = 0;
+    __atomic_store_n(&ext_pend, 0, __ATOMIC_RELAXED);
     ext_tc = 0;
     if (cont) {
         ext_first = 0;                                   /* CONTINUE : on reprend au pas suivant */
@@ -1285,10 +1393,15 @@ static void ext_start(int cont)
         ext_first = 1;                                   /* START : le premier top joue le pas 1 */
     }
     SDL_UnlockAudioDevice(adev);
+}
+
+static void ext_start(int cont)
+{
+    ext_start_nf(cont);
     flash(cont ? "MIDI CONTINUE" : "MIDI START", "FOLLOWING CLOCK");
 }
 
-static void ext_stop(void)
+static void ext_stop_nf(void)
 {
     int k;
     ext_armed = 0;
@@ -1298,8 +1411,13 @@ static void ext_stop(void)
         for (k = 0; k < NV; k++)
             release_voice(&V[k]);
     }
-    ext_pend = 0;
+    __atomic_store_n(&ext_pend, 0, __ATOMIC_RELAXED);
     SDL_UnlockAudioDevice(adev);
+}
+
+static void ext_stop(void)
+{
+    ext_stop_nf();
     flash("MIDI STOP", "WAITING FOR START");
 }
 
