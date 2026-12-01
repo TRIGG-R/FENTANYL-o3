@@ -518,7 +518,7 @@ static void menu_value(int i, char *val, size_t n)
             snprintf(val, n, "%.17s", mports[midi_sel].label);
             if ((p = strstr(val, " (")) != NULL) *p = 0;
         } else
-            snprintf(val, n, "NO INTERFACE");
+            snprintf(val, n, "%s", midi_busy ? "PORT BUSY" : "NO INTERFACE");
         break;
     case MN_CLICK: snprintf(val, n, "%s", click_on ? "ON" : "OFF"); break;
     case MN_OUT: snprintf(val, n, "%s", out_mode ? "STEREO" : "SPLIT : TB1 L / TB2 R"); break;
@@ -646,7 +646,7 @@ static void draw_menu(void)
     if (mon_on) {                                        /* moniteur en temps reel */
         int q;
         color(255, 255, 255);
-        snprintf(buf, sizeof buf, "MONITOR  %s", midi_fd >= 0 ? midi_name : "NO PORT OPEN");
+        snprintf(buf, sizeof buf, "MONITOR  %s", midi_fd >= 0 ? midi_name : midi_busy ? "PORT BUSY - ANOTHER PROGRAM HOLDS IT" : "NO PORT OPEN");
         text(x, 346, 1, buf);
         color(160, 160, 175);
         snprintf(buf, sizeof buf, "RX %lu BYTES  %lu MSGS  SENSE %lu  %s", mon_bytes, mon_msgs, mon_sense,

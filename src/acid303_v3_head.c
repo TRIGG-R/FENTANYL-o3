@@ -425,6 +425,8 @@ static void midi_close(void)
     midi_bpm_in = 0.0f;
 }
 
+static int midi_busy = 0;                                /* le port existe mais un autre programme le tient ouvert */
+
 static void midi_open_sel(int i)
 {
     int fd;
@@ -434,8 +436,11 @@ static void midi_open_sel(int i)
     fd = open(mports[i].path, O_RDWR | O_NONBLOCK | O_NOCTTY);
     if (fd < 0)
         fd = open(mports[i].path, O_RDONLY | O_NONBLOCK | O_NOCTTY);
-    if (fd < 0)
+    if (fd < 0) {
+        midi_busy = (errno == EBUSY);                    /* un seul programme peut lire un port MIDI a la fois */
         return;
+    }
+    midi_busy = 0;
     midi_fd = fd;
     midi_sel = i;
     snprintf(midi_name, sizeof midi_name, "%s", mports[i].label);
